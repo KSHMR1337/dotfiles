@@ -4,6 +4,9 @@ dwm.normbordercolor:    #444444
 dwm.selfgcolor:         #eeeeee
 dwm.selbgcolor:         #962f8b
 dwm.selbordercolor:     #962f8b
+dwm.hidfgcolor:         #bbbbbb
+dwm.hidbgcolor:         #591155
+dwm.hidbordercolor:     #591155
 
 dmenu.font:                         Hack Nerd Font Mono:pixelsize=15:antialias=true:autohint=true
 dmenu.background:                   #1d0b26
@@ -16,6 +19,20 @@ dmenu.selhighlightbackground:       #222222
 dmenu.selhighlightforeground:       #f244e9
 dmenu.outbackground:                #efbced
 dmenu.outforeground:                #000000
+
+tabbed.font:           Hack Nerd Font Mono:pixelsize=15:antialias=true:autohint=true
+tabbed.normbgcolor:    #1d0b26
+tabbed.normfgcolor:    #bbbbbb
+tabbed.selbgcolor:     #962f8b
+tabbed.selfgcolor:     #eeeeee
+tabbed.urgfgcolor:     #f244e9
+tabbed.sepcolor:       #c91f7d
+tabbed.before:         <
+tabbed.after:          >
+tabbed.titletrim:      ...
+tabbed.tabwidth:       200
+tabbed.barHeight:      18
+tabbed.separator:      4
 
 st.font:			Hack Nerd Font Mono:pixelsize=15:antialias=true:autohint=true
 st.bold_font:			0

@@ -2,4 +2,4 @@
 
 usage=$(free -h | awk '/^Mem/ { print $3"/"$2 }' | sed s/i//g)
 
-printf "\uf85a %s" "$usage"
+printf "\uefc5 %s" "$usage"

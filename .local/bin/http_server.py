@@ -14,6 +14,9 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from io import BytesIO
 
 
+VERBOSE = False
+
+
 class UploadHTTPRequestHandler(SimpleHTTPRequestHandler):
     """HTTP request handler with file upload support"""
 
@@ -22,6 +25,40 @@ class UploadHTTPRequestHandler(SimpleHTTPRequestHandler):
         log_entry = f"{self.address_string()} - [{self.log_date_time_string()}] {format % args}"
         logging.info(log_entry)
         print(log_entry)
+
+    def parse_request(self):
+        """Parse request and, in verbose mode, dump the full request line + headers + body."""
+        ok = SimpleHTTPRequestHandler.parse_request(self)
+        if not ok or not VERBOSE:
+            return ok
+
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+        except (TypeError, ValueError):
+            content_length = 0
+
+        body = b''
+        if content_length > 0:
+            body = self.rfile.read(content_length)
+            self.rfile = BytesIO(body)
+
+        headers_dump = ''.join(f"  {k}: {v}\n" for k, v in self.headers.items())
+        try:
+            body_repr = body.decode('utf-8') if body else ''
+        except UnicodeDecodeError:
+            body_repr = repr(body)
+
+        dump = (
+            f"\n===== Request from {self.address_string()} "
+            f"[{self.log_date_time_string()}] =====\n"
+            f"{self.requestline}\n"
+            f"Headers:\n{headers_dump}"
+            f"Body ({len(body)} bytes):\n{body_repr}\n"
+            f"===== end request =====\n"
+        )
+        logging.info(dump)
+        print(dump)
+        return ok
 
     def do_GET(self):
         """Handle GET requests - serve files and upload form"""
@@ -36,6 +73,28 @@ class UploadHTTPRequestHandler(SimpleHTTPRequestHandler):
         content_type = self.headers.get('Content-Type', '')
 
         if 'multipart/form-data' not in content_type:
+            try:
+                content_length = int(self.headers.get('Content-Length', 0))
+            except (TypeError, ValueError):
+                content_length = 0
+            raw_body = self.rfile.read(content_length) if content_length > 0 else b''
+
+            headers_dump = ''.join(f"  {k}: {v}\n" for k, v in self.headers.items())
+            try:
+                body_repr = raw_body.decode('utf-8')
+            except UnicodeDecodeError:
+                body_repr = repr(raw_body)
+
+            log_msg = (
+                f"Non-multipart POST from {self.address_string()} "
+                f"path={self.path} content-type={content_type!r} "
+                f"length={content_length}\n"
+                f"Headers:\n{headers_dump}"
+                f"Body:\n{body_repr}"
+            )
+            logging.info(log_msg)
+            print(log_msg)
+
             self.send_error(400, "Bad Request: Expected multipart/form-data")
             return
 
@@ -237,12 +296,19 @@ def run_server(port=80):
 if __name__ == '__main__':
     port = 80
 
-    # Allow custom port via command line argument
-    if len(sys.argv) > 1:
+    args = sys.argv[1:]
+    if '-v' in args:
+        VERBOSE = True
+        args = [a for a in args if a != '-v']
+
+    if args:
         try:
-            port = int(sys.argv[1])
+            port = int(args[0])
         except ValueError:
-            print(f"Invalid port number: {sys.argv[1]}")
+            print(f"Invalid port number: {args[0]}")
             sys.exit(1)
+
+    if VERBOSE:
+        print("Verbose mode: full request dumps enabled")
 
     run_server(port)

@@ -1,0 +1,12 @@
+[theme]
+name = "synthwave"
+
+[colors]
+Title = "fuchsia"
+Base = "mediumorchid"
+Important = "deepskyblue"
+Guidance = "mediumslateblue"
+Annotation = "darkviolet"
+AlertInfo = "cyan"
+AlertWarn = "gold"
+AlertError = "crimson"

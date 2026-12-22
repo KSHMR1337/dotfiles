@@ -1,0 +1,12 @@
+[theme]
+name = "ultraviolence"
+
+[colors]
+Title = "hotpink"
+Base = "deeppink"
+Important = "fuchsia"
+Guidance = "mediumorchid"
+Annotation = "palevioletred"
+AlertInfo = "hotpink"
+AlertWarn = "darkorange"
+AlertError = "crimson"

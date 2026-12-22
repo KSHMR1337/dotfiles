@@ -148,6 +148,7 @@ if [ ! -d "/usr/share/xsessions" ]; then
 	sudo mkdir /usr/share/xsessions
 fi
 sudo cp ./.local/bin/change_theme.sh /usr/local/bin
+sudo cp ./.local/bin/change_theme.py /usr/local/bin
 sudo cp ./.local/bin/do_splash.sh /usr/local/bin
 sudo cp ./.local/bin/start_dwm.sh /usr/local/bin
 sudo cp ./.config/sddm/dwm.desktop /usr/share/xsessions

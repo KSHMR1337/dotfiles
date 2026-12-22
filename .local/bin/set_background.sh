@@ -12,22 +12,22 @@ realpath -- "${backgrounds[1]}"
 
 case "$MONITOR_COUNT" in
 2)
-    screenweaver --compositor \
-        "${backgrounds[1]}" 1 0 0 2560 1440 &!
+    paperview --compositor \
+        "${backgrounds[1]}" 5 0 0 2560 1440 &!
     ;;
 3)
-    screenweaver --compositor \
-        "${backgrounds[1]}" 1 0    0 2560 1440 \
-        "${backgrounds[2]}" 1 2560 0 2560 1440 &!
+    paperview --compositor \
+        "${backgrounds[1]}" 5 0    0 2560 1440 \
+        "${backgrounds[2]}" 5 2560 0 2560 1440 &!
     ;;
 4)
-    screenweaver --compositor \
-        "${backgrounds[1]}" 1 0    0 2560 1440 \
-        "${backgrounds[2]}" 1 2560 0 2560 1440 \
-        "${backgrounds[3]}" 1 5120 0 2560 1440 &!
+    paperview --compositor \
+        "${backgrounds[1]}" 5 0    0 2560 1440 \
+        "${backgrounds[2]}" 5 2560 0 2560 1440 \
+        "${backgrounds[3]}" 5 5120 0 2560 1440 &!
     ;;
 *)
-    screenweaver --compositor \
-        "${backgrounds[1]}" 1 0 0 1920 1080 &!
+    paperview --compositor \
+        "${backgrounds[1]}" 5 0 0 1920 1080 &!
     ;;
 esac

@@ -9,6 +9,7 @@ declare -A CONFIG_MAPPING=(
 [".config/dunst/dunstrc"]="dunst"
 [".config/gtk-3.0/settings.ini"]="gtk3"
 [".config/gtk-4.0/settings.ini"]="gtk4"
+[".config/gtk-4.0/gtk.css"]="gtk4.css"
 [".config/nvim/lua/config/theme.lua"]="nvim.lua"
 [".config/nvim/lua/plugins/lualine-nvim.lua"]="lualine-nvim.lua"
 [".config/yazi/theme.toml"]="yazi.toml"
@@ -176,9 +177,9 @@ set_grub_theme() {
     fi
 
     if sudo grep -q "^GRUB_THEME=" "$grub_config"; then
-        sudo sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\\\\"$theme_txt\\\\"|" "$grub_config"
+        sudo sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$theme_txt\"|" "$grub_config"
     else
-        echo "GRUB_THEME=\\\\"$theme_txt\\\\"" | sudo tee -a "$grub_config" >/dev/null
+        echo "GRUB_THEME=\"$theme_txt\"" | sudo tee -a "$grub_config" >/dev/null
     fi
 
     echo "GRUB: Set theme to $grub_theme_name"
@@ -192,6 +193,25 @@ set_grub_theme() {
     else
         echo "  - Warning: Unable to update GRUB configuration automatically"
     fi
+}
+
+set_plymouth_theme() {
+    local theme_name="$1"
+    local plymouth_conf="$THEME_BASE_DIR/$theme_name/plymouthd.conf"
+
+    [[ -f "$plymouth_conf" ]] || { echo "  - Skipping Plymouth (no plymouthd.conf in $theme_name)"; return 0; }
+    command -v plymouth-set-default-theme >/dev/null || { echo "  - Skipping Plymouth (plymouth-set-default-theme not installed)"; return 0; }
+
+    local plymouth_theme
+    plymouth_theme=$(awk -F= '/^[[:space:]]*Theme[[:space:]]*=/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' "$plymouth_conf")
+    [[ -n "$plymouth_theme" ]] || { echo "  - Skipping Plymouth (no Theme= in $plymouth_conf)"; return 0; }
+
+    if [[ ! -d "/usr/share/plymouth/themes/$plymouth_theme" ]]; then
+        echo "  - Skipping Plymouth ($plymouth_theme not installed under /usr/share/plymouth/themes)"
+        return 0
+    fi
+
+    sudo plymouth-set-default-theme -R "$plymouth_theme" && echo "Plymouth: Set theme to $plymouth_theme (initramfs rebuilt)"
 }
 
 reload_dwm() {
@@ -247,6 +267,45 @@ reload_tmux() {
         fi
     done
     (( count == 0 )) && echo "Tmux: No live sockets found"
+}
+
+update_atuin() {
+    local theme_name="$1"
+    local theme_src="$THEME_BASE_DIR/$theme_name/atuin.toml"
+    local atuin_themes_dir="$HOME/.atuin/themes"
+    local atuin_config="$HOME/.config/atuin/config.toml"
+    local atuin_theme_link="$atuin_themes_dir/$theme_name.toml"
+
+    if [[ ! -f "$theme_src" ]]; then
+        echo "  - Skipping Atuin theme (atuin.toml not found in $theme_name)"
+        return 0
+    fi
+
+    mkdir -p "$atuin_themes_dir"
+    rm -rf "$atuin_theme_link"
+    ln -s "$theme_src" "$atuin_theme_link"
+
+    [[ -f "$atuin_config" ]] || touch "$atuin_config"
+
+    if grep -q '^\[theme\]' "$atuin_config"; then
+        if awk '/^\[theme\]/{f=1;next} /^\[/{f=0} f && /^name[[:space:]]*=/{found=1} END{exit !found}' "$atuin_config"; then
+            awk -v name="$theme_name" '
+                /^\[theme\]/ { in_theme=1; print; next }
+                in_theme && /^\[/ { in_theme=0 }
+                in_theme && /^name[[:space:]]*=/ { print "name = \"" name "\""; next }
+                { print }
+            ' "$atuin_config" > "$atuin_config.tmp" && mv "$atuin_config.tmp" "$atuin_config"
+        else
+            awk -v name="$theme_name" '
+                /^\[theme\]/ { print; print "name = \"" name "\""; next }
+                { print }
+            ' "$atuin_config" > "$atuin_config.tmp" && mv "$atuin_config.tmp" "$atuin_config"
+        fi
+    else
+        printf '\n[theme]\nname = "%s"\n' "$theme_name" >> "$atuin_config"
+    fi
+
+    echo "Atuin: Theme set to $theme_name"
 }
 
 update_nvim() {
@@ -320,10 +379,12 @@ set_theme() {
     flip_system_configs "$theme_name"
     xrdb merge "$HOME/.Xresources"
     set_grub_theme "$theme_name"
+    set_plymouth_theme "$theme_name"
     set_background
     reload_st
     reload_tabbed
     update_nvim "$theme_name"
+    update_atuin "$theme_name"
     reload_xsettingsd
     reload_zsh
     reload_tmux
