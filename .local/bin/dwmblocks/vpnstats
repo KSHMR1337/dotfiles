@@ -1,0 +1,97 @@
+#!/usr/bin/env zsh
+# VPN status script for status bars (dwmblocks, i3blocks, etc.)
+# Supports NordVPN and tun0 (OpenVPN/WireGuard) interfaces
+#
+# Click actions:
+#   Left click (1):   NordVPN connected -> disconnect
+#                     tun0 active -> copy IP to clipboard
+#                     Disconnected -> open NordVPN connection
+#   Right click (3):  Show connection info via notify-send
+#   Shift+Left (6):   Edit this script
+
+ICON_CONNECTED="🔒"
+ICON_DISCONNECTED="🔓"
+
+update_statusbar() {
+    pkill -RTMIN+5 "${STATUSBAR:-dwmblocks}"
+}
+
+get_tun0_ip() {
+    ip -4 addr show tun0 2>/dev/null | awk '/inet / {print $2}' | cut -d'/' -f1
+}
+
+get_tun0_stats() {
+    # ip -4 addr show tun0 2>/dev/null | awk '/inet / {print $2}' | cut -d'/' -f1
+    ip a s tun0
+}
+
+get_nordvpn_status() {
+    nordvpn status 2>/dev/null
+}
+
+get_nordvpn_country() {
+    get_nordvpn_status | awk -F': ' 'NR==5 {print $2}'
+}
+
+is_nordvpn_connected() {
+    get_nordvpn_status | awk -F': ' 'NR==1 {exit ($2=="Connected" ? 0 : 1)}'
+}
+
+is_tun0_active() {
+    ip link show tun0 &>/dev/null
+}
+
+get_vpn_state() {
+    if is_nordvpn_connected; then
+        echo "nordvpn"
+    elif is_tun0_active; then
+        echo "tun0"
+    else
+        echo "disconnected"
+    fi
+}
+
+# Handle click events
+case $BUTTON in
+    1)  # Left click
+        case $(get_vpn_state) in
+            nordvpn)
+                nordvpn disconnect && update_statusbar
+                ;;
+            tun0)
+                tun0_ip=$(get_tun0_ip)
+                echo -n "$tun0_ip" | xclip -selection clipboard
+                notify-send "VPN" "IP copied: $tun0_ip"
+                ;;
+            disconnected)
+                nordvpn countries | tr -s ' ' '\n' | dmenu -c -l 10 -p "Connect to:" | awk '{print $1}' | xargs -r nordvpn connect && update_statusbar
+                ;;
+        esac
+        ;;
+    3)  # Right click
+        case $(get_vpn_state) in
+            nordvpn)
+                notify-send "NordVPN Status" "$(get_nordvpn_status)"
+                ;;
+            tun0)
+                notify-send "tun0 VPN" "IP: $(get_tun0_stats)"
+                ;;
+        esac
+        ;;
+    6)  # Shift + Left click
+        setsid -f st -e nvim "$0"
+        ;;
+esac
+
+# Output status
+case $(get_vpn_state) in
+    nordvpn)
+        echo "${ICON_CONNECTED} $(get_nordvpn_country)"
+        ;;
+    tun0)
+        echo "${ICON_CONNECTED} $(get_tun0_ip)"
+        ;;
+    disconnected)
+        echo "${ICON_DISCONNECTED} Disconnected"
+        ;;
+esac

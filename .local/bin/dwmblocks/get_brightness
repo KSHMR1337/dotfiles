@@ -1,5 +1,0 @@
-#!/bin/sh
-
-brightness=$(xbacklight -get)
-
-printf "\uf185 %d%c" "$brightness" '%'
