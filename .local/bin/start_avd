@@ -1,0 +1,55 @@
+#!/usr/bin/env zsh
+
+# Path to emulator
+EMULATOR="/home/kshmr/Android/emulator/emulator"
+
+# List AVDs function
+list_avds() {
+    echo "Available AVDs:"
+    "$EMULATOR" -list-avds
+}
+
+# Check for one argument
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 <AVD_NAME>"
+    echo "Example: $0 x86_64_api31"
+    list_avds
+    exit 1
+fi
+
+AVD_NAME="$1"
+AVD_EXISTS=false
+
+# Check if AVD exists
+for avd in $("$EMULATOR" -list-avds); do
+    if [ "$avd" = "$AVD_NAME" ]; then
+        AVD_EXISTS=true
+        break
+    fi
+done
+
+if [ "$AVD_EXISTS" = false ]; then
+    echo "Error: AVD '$AVD_NAME' not found."
+    list_avds
+    exit 1
+fi
+
+# Start the emulator
+EMULATOR_OPTIONS=(-netdelay none -netspeed full -writable-system)
+echo "--- Starting Android Emulator ---"
+echo "AVD Name: $AVD_NAME"
+echo "Command: $EMULATOR -avd $AVD_NAME ${EMULATOR_OPTIONS[@]}"
+echo "-----------------------------------------------------------------------------------"
+echo "                                    Starting..."
+echo "-----------------------------------------------------------------------------------"
+
+# Detach from this terminal: own session, no controlling tty, log to a file.
+# Exit immediately so the shell is free; killing the VM window tears down
+# the whole qemu process tree with nothing orphaned.
+LOGDIR="${XDG_CACHE_HOME:-$HOME/.cache}/start_avd"
+mkdir -p "$LOGDIR"
+LOGFILE="$LOGDIR/$AVD_NAME.log"
+setsid -f "$EMULATOR" -avd "$AVD_NAME" "${EMULATOR_OPTIONS[@]}" \
+    </dev/null >"$LOGFILE" 2>&1
+echo "Detached. Logs: $LOGFILE"
+exit 0
