@@ -48,42 +48,42 @@ cd ..
 
 #Installing dwm
 echo "Installing dwm"
-git clone https://github.com/KSHMR1337/dwm >>~/install.log 2>&1
+git clone https://github.com/k5hmr/dwm >>~/install.log 2>&1
 cd dwm || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
 
 #Installing dmenu
 echo "Installing dmenu"
-git clone https://github.com/KSHMR1337/dmenu >>~/install.log 2>&1
+git clone https://github.com/k5hmr/dmenu >>~/install.log 2>&1
 cd dmenu || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
 
 #Installing st
 echo "Installing st"
-git clone https://github.com/KSHMR1337/st >>~/install.log 2>&1
+git clone https://github.com/k5hmr/st >>~/install.log 2>&1
 cd st || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
 
 #Installing dwmblocks
 echo "Installing dwmblocks"
-git clone https://github.com/KSHMR1337/dwmblocks >>~/install.log 2>&1
+git clone https://github.com/k5hmr/dwmblocks >>~/install.log 2>&1
 cd dwmblocks || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
 
 #Installing slock
 echo "Installing slock"
-git clone https://github.com/KSHMR1337/slock >>~/install.log 2>&1
+git clone https://github.com/k5hmr/slock >>~/install.log 2>&1
 cd slock || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
 
 #Installing tabbed
 echo "Installing tabbed"
-git clone https://github.com/KSHMR1337/tabbed >>~/install.log 2>&1
+git clone https://github.com/k5hmr/tabbed >>~/install.log 2>&1
 cd tabbed || exit
 sudo make clean install >>~/install.log 2>&1
 cd ..
@@ -99,7 +99,7 @@ cd ..
 
 #Installing paperview
 echo "Installing screenweawer"
-git clone https://github.com/KSHMR1337/screenweawer >>~/install.log 2>&1
+git clone https://github.com/k5hmr/screenweaver >>~/install.log 2>&1
 cd screenweaver || exit
 sudo make >>~/install.log 2>&1
 sudo make install >>~/install.log 2>&1
@@ -108,7 +108,7 @@ cd ../../
 
 #Installing paperview
 echo "Installing simplesplash"
-git clone https://github.com/KSHMR1337/simplesplash >>~/install.log 2>&1
+git clone https://github.com/k5hmr/simplesplash >>~/install.log 2>&1
 cd simplesplash || exit
 sudo make >>~/install.log 2>&1
 sudo make install >>~/install.log 2>&1
